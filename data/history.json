@@ -1,57 +1,5 @@
 [
   {
-    "ts": "2026-11-29T12:50:47.043Z",
-    "endpoint": "https://demo.rail402.dev/weather",
-    "facilitator": "rail402 (discovered)",
-    "http402": true,
-    "paid": false,
-    "tx": null,
-    "verified": false,
-    "state": "degraded",
-    "latencyMs": 380,
-    "error": "Failed to create payment payload: Stellar simulation failed with error message: HostError: Error(Contract, #10)",
-    "cid": null
-  },
-  {
-    "ts": "2026-11-29T12:50:47.423Z",
-    "endpoint": "https://demo.rail402.dev/users/:id",
-    "facilitator": "rail402 (discovered)",
-    "http402": true,
-    "paid": false,
-    "tx": null,
-    "verified": false,
-    "state": "degraded",
-    "latencyMs": 321,
-    "error": "Failed to create payment payload: Stellar simulation failed with error message: HostError: Error(Contract, #10)",
-    "cid": null
-  },
-  {
-    "ts": "2026-11-29T12:50:47.744Z",
-    "endpoint": "https://demo.rail402.dev/translate",
-    "facilitator": "rail402 (discovered)",
-    "http402": false,
-    "paid": false,
-    "tx": null,
-    "verified": false,
-    "state": "down",
-    "latencyMs": 55,
-    "error": "expected 402, got 404",
-    "cid": null
-  },
-  {
-    "ts": "2026-11-29T13:20:52.520Z",
-    "endpoint": "https://nirium-agent.fly.dev/api/v1/premium/market",
-    "facilitator": "OpenZeppelin (via Nirium testnet agent)",
-    "http402": true,
-    "paid": false,
-    "tx": null,
-    "verified": false,
-    "state": "degraded",
-    "latencyMs": 912,
-    "error": "Failed to create payment payload: Stellar simulation failed with error message: HostError: Error(Contract, #10)",
-    "cid": null
-  },
-  {
     "ts": "2026-11-29T13:20:53.432Z",
     "endpoint": "https://nirium-agent.fly.dev/api/v1/premium/signals",
     "facilitator": "OpenZeppelin (via Nirium testnet agent)",
@@ -25997,6 +25945,58 @@
     "state": "down",
     "latencyMs": 47,
     "error": "expected 402, got 404",
+    "cid": null
+  },
+  {
+    "ts": "2026-12-05T15:04:21.921Z",
+    "endpoint": "https://nirium-agent.fly.dev/api/v1/premium/market",
+    "facilitator": "OpenZeppelin (via Nirium testnet agent)",
+    "http402": true,
+    "paid": false,
+    "tx": null,
+    "verified": false,
+    "state": "degraded",
+    "latencyMs": 968,
+    "error": "Failed to create payment payload: Stellar simulation failed with error message: HostError: Error(Contract, #10)",
+    "cid": null
+  },
+  {
+    "ts": "2026-12-05T15:04:22.889Z",
+    "endpoint": "https://nirium-agent.fly.dev/api/v1/premium/signals",
+    "facilitator": "OpenZeppelin (via Nirium testnet agent)",
+    "http402": false,
+    "paid": false,
+    "tx": null,
+    "verified": false,
+    "state": "down",
+    "latencyMs": 97,
+    "error": "expected 402, got 410",
+    "cid": null
+  },
+  {
+    "ts": "2026-12-05T15:04:22.986Z",
+    "endpoint": "https://demo.rail402.dev/weather?city=Istanbul",
+    "facilitator": "Rail402 (fees sponsored)",
+    "http402": false,
+    "paid": false,
+    "tx": null,
+    "verified": false,
+    "state": "down",
+    "latencyMs": 19612,
+    "error": "expected 402, got 522",
+    "cid": null
+  },
+  {
+    "ts": "2026-12-05T15:04:42.598Z",
+    "endpoint": "https://nirium-watch-agentsmith-seller.fly.dev/premium/weather?city=Lisbon",
+    "facilitator": "AgentSmith (our seller, their facilitator)",
+    "http402": true,
+    "paid": false,
+    "tx": null,
+    "verified": false,
+    "state": "degraded",
+    "latencyMs": 462,
+    "error": "Failed to create payment payload: Stellar simulation failed with error message: HostError: Error(Contract, #10)",
     "cid": null
   }
 ]
