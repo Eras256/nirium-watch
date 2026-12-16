@@ -8,11 +8,6 @@ export const STATIC_TARGETS: EndpointTarget[] = [
     facilitator: 'OpenZeppelin (via Nirium testnet agent)',
   },
   {
-    name: 'Nirium signals',
-    url: 'https://nirium-agent.fly.dev/api/v1/premium/signals',
-    facilitator: 'OpenZeppelin (via Nirium testnet agent)',
-  },
-  {
     name: 'Rail402 weather',
     url: 'https://demo.rail402.dev/weather?city=Istanbul',
     facilitator: 'Rail402 (fees sponsored)',

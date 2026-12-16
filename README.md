@@ -60,12 +60,13 @@ Alerts have been live in the Fly worker since 2026-10-26 06:45 UTC. The status p
 | Endpoint | Facilitator | Price |
 |---|---|---|
 | `nirium-agent.fly.dev/api/v1/premium/market` | OpenZeppelin (via Nirium testnet agent) | 0.05 testnet USDC |
-| `nirium-agent.fly.dev/api/v1/premium/signals` | OpenZeppelin (via Nirium testnet agent) | varies |
 | `demo.rail402.dev/weather?city=Istanbul` | Rail402 (fees sponsored) | 0.001 USDC |
 | `nirium-watch-agentsmith-seller.fly.dev/premium/weather?city=Lisbon` | AgentSmith (57Blocks) testnet facilitator | 0.001 USDC |
 | + up to 3 more, pulled live from the Rail402 Bazaar discovery feed | Rail402 | varies |
 
 Discovery source: `GET https://testnet.rail402.dev/discovery/resources`, capped at 3 extra endpoints per run.
+
+`nirium-agent.fly.dev/api/v1/premium/signals` was checked until 16-dic-2026. Nirium closed that route on 1-dic-2026 and it answers `410`, so it was taken off the list; its history stays on the status page as retired.
 
 The AgentSmith endpoint is **our own seller** (`agentsmith-seller/`, written during the event, deployed on Fly as `nirium-watch-agentsmith-seller`). It charges through AgentSmith's (57Blocks) public testnet x402 facilitator so we have a third facilitator to monitor. It is not an AgentSmith product and there is no partnership: we just call their public testnet facilitator, like any other seller could.
 
