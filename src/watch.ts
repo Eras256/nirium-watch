@@ -2,8 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
-// A round costs about 0.054 test USDC. Every 3 hours, 20 USDC last about 46 days.
-const INTERVAL_MS = 3 * 60 * 60 * 1000;
+const INTERVAL_MS = 30 * 60 * 1000;
 
 async function run(cmd: string, args: string[]): Promise<boolean> {
   try {

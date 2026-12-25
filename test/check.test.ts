@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { ourWalletIsEmpty } from '../src/check.js';
+import { isPaused, ourWalletIsEmpty } from '../src/check.js';
 import { alertOnStateChange } from '../src/pullcord.js';
 import type { CheckState, HistoryRecord } from '../src/types.js';
 
@@ -29,5 +29,12 @@ describe('when our own wallet cannot pay', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     await alertOnStateChange(rec('ok'), rec('degraded'));
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('pause', () => {
+  it('stops the Fly worker and nothing else', () => {
+    expect(isPaused({ FLY_APP_NAME: 'nirium-watch' })).toBe(true);
+    expect(isPaused({})).toBe(false);
   });
 });

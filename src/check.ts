@@ -17,6 +17,16 @@ export function ourWalletIsEmpty(error: string | null | undefined): boolean {
   return /Error\(Contract, #10\)/.test(error ?? '');
 }
 
+/**
+ * Paused since 25 Dec 2026 (see the README). The Fly worker pulls main before each round, so
+ * this stops its payments and commits. A pass on your own machine still runs.
+ */
+const PAUSED = true;
+
+export function isPaused(env: Record<string, string | undefined> = process.env): boolean {
+  return PAUSED && env.FLY_APP_NAME === 'nirium-watch';
+}
+
 function classify(http402: boolean, paid: boolean, verified: boolean): CheckState {
   if (http402 && paid && verified) return 'ok';
   if (http402) return 'degraded';
@@ -79,6 +89,10 @@ export async function checkOne(target: EndpointTarget): Promise<HistoryRecord> {
 }
 
 async function main() {
+  if (isPaused()) {
+    console.log('paused, nothing checked');
+    return;
+  }
   const targets = await allTargets();
   const previousByEndpoint = latestByEndpoint((await readHistory()).filter((r) => r.state !== 'unchecked'));
 
