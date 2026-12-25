@@ -48,6 +48,8 @@ export async function alertOnStateChange(
   current: HistoryRecord,
 ): Promise<void> {
   if (!previous || previous.state === current.state) return;
+  // Our wallet ran out: that is our problem, not a change in the seller.
+  if (current.state === 'unchecked') return;
 
   const settledToFailing = previous.state === 'ok' && current.state !== 'ok';
   const failingToRecovered = previous.state !== 'ok' && current.state === 'ok';

@@ -1,5 +1,7 @@
 # Nirium Watch: uptime and settlement checks for x402 APIs on Stellar.
 
+> Written on 25 Oct 2026 for the event, kept as it was. The [README](README.md) is current.
+
 **Problem.** An x402 endpoint that answers `402 Payment Required` proves nothing about whether you can actually get paid. A facilitator can stay broken for weeks while every endpoint behind it keeps returning a perfect 402. On Stellar this already happened: OpenZeppelin facilitator issue #47 (~32-day outage) was diagnosed by hand by four separate integrators. We were burned ourselves: a payment method we listed as "live" had zero settled payments, and nothing caught it.
 
 **Users.** x402 sellers (is my API getting paid?), agent builders (should my agent pay this seller?), facilitators (is my settlement path healthy?). Three Stellar x402 facilitators were just funded in SCF #45 (Rail402, AgentSmith, Rumble Fish).

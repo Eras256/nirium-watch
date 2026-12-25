@@ -1,18 +1,20 @@
 # Nirium Watch
 
-> Live settlement checks for x402 APIs on Stellar testnet. A 402 is a promise; a settled transaction is proof. Built remotely during HackMeridian 2026 as a non-competing showcase (HackMeridian is in person only; we were not in Lisbon).
+> Paused since 25 Dec 2026: our own test wallet ran out of test USDC on 31 Oct, so no payment was made after that. The page is a record, not the current state of any endpoint.
 
-Nirium Watch pays each monitored x402 endpoint the way an AI agent would, with our own testnet key, then reads the transaction back from Stellar RPC (`getTransaction`) and confirms a SAC transfer of the required amount reached the required `payTo`. Each check round is signed with an ed25519 monitor key and pinned to IPFS as one receipt (`nirium-audit-v1` record format). On a state change (settled to failing, or back), it sends an HMAC-signed alert to Pullcord.
+> Settlement checks for x402 APIs on Stellar testnet. A 402 is a promise; a settled transaction is proof. Built remotely during HackMeridian 2026 as a non-competing showcase (HackMeridian is in person only; we were not in Lisbon).
 
-Facilitators checked: OpenZeppelin (through our own Nirium testnet agent), Rail402 (hosted demo + Bazaar discovery), AgentSmith (our own seller on their public testnet facilitator). Rumble Fish, also funded in SCF #45, is not checked yet: on 26-oct-2026 its public repo had no testnet facilitator to call.
+Nirium Watch paid each monitored x402 endpoint the way an AI agent would, with our own testnet key, then read the transaction back from Stellar RPC (`getTransaction`) and confirmed that a SAC transfer of the required amount reached the required `payTo`. Until early November 2026, each check round was signed with an ed25519 monitor key and pinned to IPFS as one receipt (`nirium-audit-v1` record format). On a state change (settled to failing, or back), it sent an HMAC-signed alert to Pullcord.
+
+Facilitators checked: OpenZeppelin (through our own Nirium testnet agent), Rail402 (hosted demo + Bazaar discovery), AgentSmith (our own seller on their public testnet facilitator). Rumble Fish, also funded in SCF #45, was not checked: on 26-oct-2026 its public repo had no testnet facilitator to call.
 
 ## Links
 
-- [Live status page](https://nirium-watch.vercel.app/): per-endpoint status, settled transactions, receipts, alerts
+- [Status page](https://nirium-watch.vercel.app/): last recorded status per endpoint, settled transactions, receipts, alerts
 - [Demo video](https://youtu.be/EsRlyNw33n8): about 3 minutes, in English
 - [Source code](https://github.com/Eras256/nirium-watch): MIT, TypeScript
 - [README](https://github.com/Eras256/nirium-watch/blob/main/README.md): architecture, setup, prior work disclosure, honest limits
-- [Raw check history](https://github.com/Eras256/nirium-watch/blob/main/data/history.json): every check, with tx hash and receipt CID
+- [Raw check history](https://github.com/Eras256/nirium-watch/blob/main/data/history.json): the last 2,000 results; older ones are in the git history
 - [Nirium](https://nirium.xyz): our own prior work (x402 client, receipt format, testnet agent)
 - [Pullcord](https://www.pullcord.xyz): our own prior work (Stellar alerts); its external alert intake route was added during HackMeridian
 
