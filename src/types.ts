@@ -35,7 +35,8 @@ export interface VerifyResult {
   ledger?: number;
 }
 
-export type CheckState = 'ok' | 'degraded' | 'down';
+/** 'unchecked' means our own wallet could not pay, so the round says nothing about the seller. */
+export type CheckState = 'ok' | 'degraded' | 'down' | 'unchecked';
 
 export interface EndpointTarget {
   name: string;

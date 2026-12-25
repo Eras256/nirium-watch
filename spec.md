@@ -1,5 +1,7 @@
 # Spec — Nirium Watch
 
+> The plan written on 25 Oct 2026, before the event ended, kept as it was. The [README](README.md) says how it works today.
+
 ## Architecture
 
 ```

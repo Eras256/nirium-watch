@@ -1,5 +1,7 @@
 # AGENTS.md — Nirium Watch
 
+> Rules for the event (25 and 26 Oct 2026). The deadline has passed; the rest still applies.
+
 ## Mission
 
 Nirium Watch: uptime and settlement checks for x402 APIs on Stellar. See `thesis.md`.

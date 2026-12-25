@@ -253,6 +253,7 @@
   .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 10px currentColor; }
   .dot.ok { background: var(--ok); color: var(--ok); }
   .dot.degraded { background: var(--degraded); color: var(--degraded); }
+  .dot.unchecked { background: var(--border); color: var(--border); box-shadow: none; }
   .dot.down { background: var(--down); color: var(--down); }
   .card-top > div { min-width: 0; }
   .name { font-weight: 600; font-size: 1rem; overflow-wrap: anywhere; }
@@ -274,6 +275,7 @@
   .strip .s.degraded { background: var(--degraded); }
   .strip .s.down { background: var(--down); }
   .strip .s.empty { background: var(--border); }
+  .strip .s.unchecked { background: var(--muted); opacity: .45; }
   .error { color: var(--down); font-size: 0.8rem; margin-top: 8px; }
   .card.retired { opacity: 0.55; }
   .card.retired .dot { background: var(--border); color: var(--border); box-shadow: none; }
@@ -428,7 +430,7 @@
   <div class="wrap" id="top">
     <span class="badge">Built remotely during HackMeridian 2026 · non-competing</span>
     <h1>A <span class="accent">402</span> is a promise.<br>A settled transaction is <span class="accent">proof</span>.</h1>
-    <p class="sub">Every 30 minutes, Nirium Watch pays x402 endpoints on Stellar testnet the way an agent would, then checks on-chain that the payment actually settled. Every round ends in a signed receipt anyone can verify.</p>
+    <p class="sub">Every 3 hours, Nirium Watch pays x402 endpoints on Stellar testnet the way an agent would, then checks on-chain that the payment actually settled. Every round ends in a signed receipt anyone can verify.</p>
     <div class="cta-row">
       <a class="btn primary" href="#status">See live status</a>
       <a class="btn ghost" href="#evidence">See the evidence</a>
@@ -464,7 +466,7 @@
   <div class="wrap">
     <h2>How it works</h2>
     <ul class="steps">
-      <li><b>Pay like an agent</b> - every 30 minutes, probe each endpoint with no payment, expect <span class="mono">402</span>, then pay with our own testnet key through Nirium's x402 client.</li>
+      <li><b>Pay like an agent</b> - every 3 hours, probe each endpoint with no payment, expect <span class="mono">402</span>, then pay with our own testnet key through Nirium's x402 client.</li>
       <li><b>Verify on-chain</b> - call Stellar RPC <span class="mono">getTransaction(hash)</span> and confirm a real transfer moved the required asset to the required address, for the required amount.</li>
       <li><b>Pin a signed receipt</b> - hash the round's results, sign them with our monitor key, and pin that record (Nirium Audit Trail's <span class="mono">nirium-audit-v1</span> format) to IPFS - one receipt per round.</li>
       <li><b>Alert on change</b> - when an endpoint goes from settled to failing, or back, send one HMAC-signed alert to Pullcord. No repeats while a failure persists.</li>
@@ -679,6 +681,19 @@
       : '-';
   }
 
+  // A payment that failed because OUR test wallet had no USDC says nothing about the
+  // seller. Rounds recorded before 25 Dec 2026 stored that as "degraded".
+  function fixState(r) {
+    return r.state === 'degraded' && /Error\(Contract, #10\)/.test(r.error || '') ? { ...r, state: 'unchecked' } : r;
+  }
+
+  function errorHtml(r) {
+    if (r.state === 'unchecked') {
+      return '<div class="retired-note">Not checked: our own test wallet had no USDC to pay with. The endpoint did answer 402.</div>';
+    }
+    return r.error ? `<div class="error">${escapeHtml(r.error)}</div>` : '';
+  }
+
   function render(records) {
     const cardsEl = document.getElementById('cards');
     if (!records.length) {
@@ -711,13 +726,14 @@
     for (const [endpoint, list] of entries) {
       const latest = list[list.length - 1];
       const retired = isRetired(latest);
+      const tried = list.filter((r) => r.state !== 'unchecked');
       const last24 = list.slice(-24);
       const padded = Array(Math.max(0, 24 - last24.length)).fill(null).concat(last24);
 
       const card = document.createElement('div');
       card.className = retired ? 'card retired' : 'card';
 
-      const state = ['ok', 'degraded', 'down'].includes(latest.state) ? latest.state : 'down';
+      const state = ['ok', 'degraded', 'down', 'unchecked'].includes(latest.state) ? latest.state : 'down';
 
       card.innerHTML = `
         <div class="card-top">
@@ -729,16 +745,16 @@
         </div>
         <dl class="meta">
           <div><dt>Last checked</dt><dd>${escapeHtml(fmtTime(latest.ts))}</dd></div>
-          <div><dt title="Checks where the payment settled and was verified on chain">Settled</dt><dd>${list.filter((r) => r.state === 'ok').length} of ${list.length} checks</dd></div>
+          <div><dt title="Checks where the payment settled and was verified on chain">Settled</dt><dd>${tried.length ? `${tried.filter((r) => r.state === 'ok').length} of ${tried.length} checks` : 'no payment tried'}</dd></div>
           <div><dt title="Probe + pay + settle + verify on chain, not the endpoint's response time">Check time</dt><dd>${escapeHtml(latest.latencyMs)} ms</dd></div>
           <div><dt>Last settled tx</dt><dd>${txLinkHtml([...list].reverse().find((r) => r.state === 'ok')?.tx)}</dd></div>
           <div><dt>Receipt</dt><dd>${cidLinkHtml(latest.cid)}</dd></div>
         </dl>
         ${retired
           ? '<div class="retired-note">Retired endpoint, no longer checked. Replaced by a newer endpoint for this facilitator; history kept.</div>'
-          : latest.error ? `<div class="error">${escapeHtml(latest.error)}</div>` : ''}
+          : errorHtml(latest)}
         <div class="strip">
-          ${padded.map((r) => `<div class="s ${r && ['ok', 'degraded', 'down'].includes(r.state) ? r.state : 'empty'}" title="${r ? escapeHtml(fmtTime(r.ts) + ' - ' + r.state) : ''}"></div>`).join('')}
+          ${padded.map((r) => `<div class="s ${r && ['ok', 'degraded', 'down', 'unchecked'].includes(r.state) ? r.state : 'empty'}" title="${r ? escapeHtml(fmtTime(r.ts) + ' - ' + r.state) : ''}"></div>`).join('')}
         </div>
       `;
       cardsEl.appendChild(card);
@@ -816,6 +832,7 @@
     const alerts = [];
     for (const r of [...records].sort((a, b) => new Date(a.ts) - new Date(b.ts))) {
       const prev = prevByEndpoint.get(r.endpoint);
+      if (r.state === 'unchecked') continue;
       if (prev && (prev.state === 'ok') !== (r.state === 'ok') && Date.parse(r.ts) >= ALERTS_SINCE) {
         alerts.push({ r, prev, failing: prev.state === 'ok' });
       }
@@ -831,8 +848,8 @@
       .reverse()
       .slice(0, 6)
       .map(({ r, prev, failing }) => {
-        const state = ['ok', 'degraded', 'down'].includes(r.state) ? r.state : 'down';
-        const prevState = ['ok', 'degraded', 'down'].includes(prev.state) ? prev.state : 'down';
+        const state = ['ok', 'degraded', 'down', 'unchecked'].includes(r.state) ? r.state : 'down';
+        const prevState = ['ok', 'degraded', 'down', 'unchecked'].includes(prev.state) ? prev.state : 'down';
         return `
       <li>
         <div class="ev-top">
@@ -896,7 +913,7 @@
     try {
       const res = await fetch(HISTORY_URL + '?t=' + Date.now());
       if (!res.ok) throw new Error('history fetch failed: ' + res.status);
-      const records = await res.json();
+      const records = (await res.json()).map(fixState);
       render(records);
       renderHero(records);
       renderStats(records);

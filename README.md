@@ -5,6 +5,8 @@
 Live status page: **https://nirium-watch.vercel.app**
 Built remotely during HackMeridian 2026 as a non-competing showcase, testnet only (see [Eligibility](#eligibility)).
 
+> **25 Dec 2026.** From 31 Oct to 25 Dec our own test wallet had no USDC left, so no payment was made. The status page showed those rounds as "degraded", as if the sellers were failing. They weren't: they kept answering `402`. The page now says "not checked" for them. Receipts stopped being pinned around 5 Nov. The last settled payment before that is [`2193911a…`](https://stellar.expert/explorer/testnet/tx/2193911ab123abe8b55c7a95d892c02f6e0e07f89aa81f11549c67f366dd1a39), from 31 Oct.
+
 ## HackMeridian submission
 
 - **Submitted:** 26-oct-2026, about 04:40 Mexico time. Genesis track, built remotely, non-competing. The portal closed at 06:00 Mexico time.
@@ -47,7 +49,7 @@ record: round's results -> sha256 -> signed with the monitor key -> pinned to IP
 data/history.json --> status page (web/) on Vercel, fetched live from this repo
 ```
 
-`npm run watch` runs this every 30 minutes and commits + pushes `data/history.json` itself, with no GitHub Actions dependency. In production it runs as a small worker on Fly.io (`nirium-watch`, Dockerfile at the repo root, see `fly.toml`), not on anyone's laptop. The AgentSmith seller (below) is a second, separate Fly app (`nirium-watch-agentsmith-seller`, Dockerfile + `fly.toml` in `agentsmith-seller/`).
+`npm run watch` runs this every 3 hours and commits + pushes `data/history.json` itself, with no GitHub Actions dependency. In production it runs as a small worker on Fly.io (`nirium-watch`, Dockerfile at the repo root, see `fly.toml`), not on anyone's laptop. The AgentSmith seller (below) is a second, separate Fly app (`nirium-watch-agentsmith-seller`, Dockerfile + `fly.toml` in `agentsmith-seller/`).
 
 ### Phase 2: Pullcord alerts
 
@@ -84,7 +86,7 @@ npm run setup-keys               # creates .env with buyer + monitor Stellar tes
                                  # then add PINATA_JWT (and optionally PULLCORD_ALERT_SECRET) to .env by hand, see .env.example
 npx tsx src/setup-trustline.ts   # USDC trustline + DEX swap (or faucet.circle.com if no DEX route)
 npm run check                    # one pass over all targets
-npm run watch                    # repeats every 30 min, commits + pushes data/history.json
+npm run watch                    # repeats every 3 hours, commits + pushes data/history.json
 npm test                         # unit tests: 402 parsing, on-chain verify (recorded fixture), history, receipt signature, Pullcord signature
 ```
 
@@ -101,7 +103,7 @@ In production these are Fly secrets on the `nirium-watch` app.
 
 ## Design
 
-Dark background, teal accent, monospace hashes. Three states per endpoint: **OK** (settled and verified on chain), **degraded** (402 OK but payment or settlement failed), **down** (no 402 or request error). See [design.md](design.md).
+Dark background, teal accent, monospace hashes. Four states per endpoint: **OK** (settled and verified on chain), **degraded** (402 OK but payment or settlement failed), **down** (no 402 or request error), **not checked** (our own wallet could not pay). See [design.md](design.md).
 
 ## Prior art
 
@@ -121,13 +123,14 @@ Everything in this repo (`src/`, `web/`, `test/`, `agentsmith-seller/`) was writ
 
 Each check round's results are signed with our monitor key and pinned directly to our own Pinata account, in the same signed-record format the Nirium Audit Trail uses (`nirium-audit-v1`: `content_sha256`, an ed25519 `agent` signature over `nirium-audit-v1:<sha256>`, `network`, `tag`, and `node: "nirium-watch"` so it's never confused with an actual Nirium node). One receipt covers the whole round (all endpoints checked that tick), not one per endpoint.
 
-Receipts up to **2026-10-26 08:09 UTC** were anchored through Nirium's Audit Trail service (`anchorAuditRecord`, one per endpoint check). From the 08:11 UTC round on, we pin directly, one receipt per round. The reason is pin volume on a shared account: Nirium's Audit Trail pins every anchored receipt to Nirium's own Pinata account, and at one-per-endpoint-per-15-minutes across all our monitored endpoints we were on pace to push that shared account toward its pin limit. That would have broken anchoring for everyone using the Audit Trail, not just us. Pinning to our own account, once per round, at a 30-minute interval, fixes that.
+Receipts up to **2026-10-26 08:09 UTC** were anchored through Nirium's Audit Trail service (`anchorAuditRecord`, one per endpoint check). From the 08:11 UTC round on, we pin directly, one receipt per round. The reason is pin volume on a shared account: Nirium's Audit Trail pins every anchored receipt to Nirium's own Pinata account, and at one-per-endpoint-per-15-minutes across all our monitored endpoints we were on pace to push that shared account toward its pin limit. That would have broken anchoring for everyone using the Audit Trail, not just us. Pinning to our own account, once per round, fixes that. The interval was 30 minutes until 25 Dec 2026 and is 3 hours since then, so that 20 test USDC last about 46 days instead of 8.
 
 ## Honest limits
 
 - **All payments are ours.** The buyer key is our own team key. This is not adoption, not customers, not external traffic.
 - **No partnerships.** We have no relationship with OpenZeppelin, Rail402 or AgentSmith/57Blocks beyond calling their public testnet endpoints and facilitators. The AgentSmith seller is ours; AgentSmith only provides the facilitator. Nirium and Pullcord are our own earlier projects (see [Prior work](#prior-work-disclosed)).
 - **A failed check is not proof a facilitator is "down."** One failure just means one failed check at one timestamp; the status page shows history, not verdicts.
+- **The history is short.** `data/history.json` keeps the last 2,000 results. Older ones are in this repo's git history.
 - **Testnet only.** No mainnet secret exists anywhere in this project.
 - **Rail402 Bazaar discovery is called literally.** Discovered resources are requested exactly as listed, without special-casing. If one doesn't answer with a 402 (e.g. `/translate` returned 404 on 26-oct-2026), it shows up honestly as `down`.
 
@@ -135,7 +138,7 @@ Receipts up to **2026-10-26 08:09 UTC** were anchored through Nirium's Audit Tra
 
 - **Proving settlement from the transaction itself.** A 200 response or a facilitator's reply is not proof. We read the Stellar transaction back from RPC and check the SAC transfer event: the asset, the recipient and the amount.
 - **AgentSmith had a public facilitator but no demo seller.** So we wrote our own. It first failed on Vercel serverless with `ERR_REQUIRE_ESM` inside an ESM-only dependency, so it runs on Fly.io.
-- **Receipt volume.** We moved from one anchored receipt per endpoint to one signed receipt per round, on our own Pinata account, at a 30-minute interval. The record format is the same. The cutover (08:09 / 08:11 UTC) is explained under [Receipts](#receipts).
+- **Receipt volume.** We moved from one anchored receipt per endpoint to one signed receipt per round, on our own Pinata account. The record format is the same. The cutover (08:09 / 08:11 UTC) is explained under [Receipts](#receipts).
 - **Stale and synthetic results.** Replaced endpoints are kept as "retired", and test alerts are collapsed. The page should never show an old failure or a synthetic one as if it were real.
 
 ## What's next
